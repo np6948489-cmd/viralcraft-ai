@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViralCraft AI — Viral Content Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --card: #141414;
+  --border: #222;
+  --accent: #00ff88;
+  --accent2: #ff3cac;
+  --accent3: #ffd700;
+  --text: #f0f0f0;
+  --muted: #666;
+  --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background grid */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container { max-width: 780px; margin: 0 auto; padding: 24px 16px 80px; position: relative; z-index: 1; }
+
+/* Header */
+header { text-align: center; padding: 48px 0 40px; }
+.logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(48px, 10vw, 80px);
+  letter-spacing: 2px;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: fadeDown 0.6s ease;
+}
+.logo span { -webkit-text-fill-color: var(--text); }
+.tagline {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 8px;
+  letter-spacing: 0.05em;
+  animation: fadeDown 0.6s ease 0.1s both;
+}
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0,255,136,0.1);
+  border: 1px solid rgba(0,255,136,0.2);
+  border-radius: 99px;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-top: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  animation: fadeDown 0.6s ease 0.2s both;
+}
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+@keyframes fadeDown { from{opacity:0;transform:translateY(-12px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes slideIn { from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:translateX(0)} }
+
+/* Main card */
+.main-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+  margin-bottom: 20px;
+  animation: fadeUp 0.6s ease 0.3s both;
+}
+
+/* Topic input */
+.input-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 8px;
+  display: block;
+}
+.topic-input {
+  width: 100%;
+  background: #0a0a0a;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  font-size: 16px;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s;
+  resize: none;
+}
+.topic-input:focus { border-color: var(--accent); }
+.topic-input::placeholder { color: var(--muted); }
+
+/* Options row */
+.options-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+@media(max-width:500px){ .options-row{grid-template-columns:1fr} }
+
+.option-group { display: flex; flex-direction: column; gap: 8px; }
+
+/* Tone pills */
+.pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill {
+  padding: 7px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.pill:hover { border-color: var(--accent); color: var(--accent); }
+.pill.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
+.pill.lang.active { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+
+/* Generate button */
+.gen-btn {
+  width: 100%;
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: var(--radius);
+  border: none;
+  background: linear-gradient(135deg, var(--accent) 0%, #00cc6a 100%);
+  color: #000;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.gen-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,255,136,0.3); }
+.gen-btn:active { transform: translateY(0); }
+.gen-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.gen-btn.loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
+  animation: shimmer 1s infinite;
+}
+@keyframes shimmer { from{transform:translateX(-100%)} to{transform:translateX(100%)} }
+
+/* Results */
+.results { display: none; animation: fadeUp 0.4s ease; }
+.results.show { display: block; }
+
+.result-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.result-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 1px;
+  color: var(--accent);
+}
+.result-topic {
+  font-size: 12px;
+  color: var(--muted);
+  background: #1a1a1a;
+  padding: 3px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+}
+
+/* Caption cards */
+.captions-grid { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.caption-card {
+  background: #0f0f0f;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  animation: slideIn 0.3s ease both;
+}
+.caption-card:hover { border-color: var(--accent); background: rgba(0,255,136,0.04); }
+.caption-card:nth-child(1){animation-delay:0s}
+.caption-card:nth-child(2){animation-delay:0.05s}
+.caption-card:nth-child(3){animation-delay:0.1s}
+.caption-card:nth-child(4){animation-delay:0.15s}
+.caption-card:nth-child(5){animation-delay:0.2s}
+
+.caption-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  color: var(--accent);
+  min-width: 24px;
+  line-height: 1;
+  margin-top: 2px;
+}
+.caption-text { font-size: 14px; line-height: 1.6; flex: 1; color: var(--text); }
+.copy-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+.copy-btn.copied { border-color: var(--accent); color: var(--accent); background: rgba(0,255,136,0.1); }
+
+/* Meme formats */
+.formats-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px 24px;
+  margin-bottom: 12px;
+}
+.formats-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 1px;
+  color: var(--accent2);
+  margin-bottom: 12px;
+}
+.format-item {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+  animation: slideIn 0.3s ease both;
+}
+.format-item:last-child { border-bottom: none; }
+.format-item b { color: var(--text); font-weight: 500; }
+
+/* Hashtags */
+.hashtags-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px 24px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.hashtags-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px; color: var(--accent3); }
+.hashtags-text { font-size: 13px; color: var(--muted); flex: 1; min-width: 200px; }
+
+/* Again button */
+.again-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-top: 8px;
+}
+.again-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--accent);
+  color: #000;
+  padding: 10px 20px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: transform 0.3s ease;
+  z-index: 999;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* Error */
+.error-box {
+  background: rgba(255,60,172,0.1);
+  border: 1px solid rgba(255,60,172,0.3);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  color: var(--accent2);
+  font-size: 13px;
+  margin-top: 12px;
+  display: none;
+}
+.error-box.show { display: block; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo">Viral<span>Craft</span> AI</div>
+    <div class="tagline">Gen Z Viral Content — AI se, 5 seconds mein 🔥</div>
+    <div class="live-badge"><span class="live-dot"></span> AI Powered</div>
+  </header>
+
+  <div class="main-card">
+    <label class="input-label">Topic kya hai?</label>
+    <textarea class="topic-input" id="topic" rows="2"
+      placeholder="e.g. Monday morning, exam stress, chai vs coffee, gym bunk karna..."></textarea>
+
+    <div class="options-row">
+      <div class="option-group">
+        <label class="input-label">Tone</label>
+        <div class="pills" id="tone-pills">
+          <button class="pill active" data-val="funny">😂 Funny</button>
+          <button class="pill" data-val="savage">🔥 Savage</button>
+          <button class="pill" data-val="motivational">💪 Motivational</button>
+          <button class="pill" data-val="sarcastic">😏 Sarcastic</button>
+          <button class="pill" data-val="cute">🥹 Cute</button>
+        </div>
+      </div>
+      <div class="option-group">
+        <label class="input-label">Language</label>
+        <div class="pills" id="lang-pills">
+          <button class="pill lang active" data-val="hinglish">🇮🇳 Hinglish</button>
+          <button class="pill lang" data-val="english">🌍 English</button>
+          <button class="pill lang" data-val="hindi">हिं Hindi</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="gen-btn" id="genBtn" onclick="generate()">
+      GENERATE VIRAL CONTENT ⚡
+    </button>
+    <div class="error-box" id="errorBox"></div>
+  </div>
+
+  <div class="results" id="results">
+    <div class="main-card" style="padding-bottom:20px">
+      <div class="result-header">
+        <div class="result-title">5 VIRAL CAPTIONS</div>
+        <div class="result-topic" id="resultTopic"></div>
+      </div>
+      <div class="captions-grid" id="captionsGrid"></div>
+    </div>
+
+    <div class="formats-card">
+      <div class="formats-title">🎭 Best Meme Formats</div>
+      <div id="formatsGrid"></div>
+    </div>
+
+    <div class="hashtags-card">
+      <div class="hashtags-title">#️⃣ Hashtags</div>
+      <div class="hashtags-text" id="hashtagsText"></div>
+      <button class="copy-btn" id="hashCopyBtn" onclick="copyHashtags()">Copy</button>
+    </div>
+
+    <button class="again-btn" onclick="resetForm()">↺ GENERATE AGAIN</button>
+  </div>
+
+</div>
+
+<div class="toast" id="toast">Copied! 📋</div>
+
+<script>
+let selectedTone = 'funny';
+let selectedLang = 'hinglish';
+let currentHashtags = '';
+
+document.querySelectorAll('#tone-pills .pill').forEach(p => {
+  p.onclick = () => {
+    document.querySelectorAll('#tone-pills .pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+    selectedTone = p.dataset.val;
+  };
+});
+
+document.querySelectorAll('#lang-pills .pill').forEach(p => {
+  p.onclick = () => {
+    document.querySelectorAll('#lang-pills .pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+    selectedLang = p.dataset.val;
+  };
+});
+
+async function generate() {
+  const topic = document.getElementById('topic').value.trim();
+  if (!topic) {
+    showError('Bhai topic toh daalo! 😅');
+    return;
+  }
+
+  const btn = document.getElementById('genBtn');
+  const errorBox = document.getElementById('errorBox');
+  errorBox.classList.remove('show');
+
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btn.textContent = 'AI SOCH RAHA HAI... ⚡';
+
+  try {
+    const res = await fetch('/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic, tone: selectedTone, language: selectedLang })
+    });
+
+    const data = await res.json();
+
+    if (data.error) {
+      showError(data.error);
+      return;
+    }
+
+    showResults(data);
+
+  } catch(e) {
+    showError('Network error! Server chal raha hai? 🤔');
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    btn.textContent = 'GENERATE VIRAL CONTENT ⚡';
+  }
+}
+
+function showResults(data) {
+  document.getElementById('resultTopic').textContent = data.topic;
+  currentHashtags = data.hashtags;
+
+  const grid = document.getElementById('captionsGrid');
+  grid.innerHTML = '';
+  data.captions.forEach((cap, i) => {
+    const card = document.createElement('div');
+    card.className = 'caption-card';
+    card.innerHTML = `
+      <div class="caption-num">${i + 1}</div>
+      <div class="caption-text">${cap}</div>
+      <button class="copy-btn" onclick="copyCaption(this, '${cap.replace(/'/g, "\\'")}')">Copy</button>
+    `;
+    grid.appendChild(card);
+  });
+
+  const fmtGrid = document.getElementById('formatsGrid');
+  fmtGrid.innerHTML = '';
+  data.meme_formats.forEach(fmt => {
+    const [title, ...rest] = fmt.split(':');
+    const div = document.createElement('div');
+    div.className = 'format-item';
+    div.innerHTML = `<b>${title}:</b> ${rest.join(':').trim()}`;
+    fmtGrid.appendChild(div);
+  });
+
+  document.getElementById('hashtagsText').textContent = data.hashtags;
+
+  const results = document.getElementById('results');
+  results.classList.add('show');
+  results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function copyCaption(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    showToast();
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function copyHashtags() {
+  navigator.clipboard.writeText(currentHashtags).then(() => {
+    const btn = document.getElementById('hashCopyBtn');
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    showToast();
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function showError(msg) {
+  const box = document.getElementById('errorBox');
+  box.textContent = msg;
+  box.classList.add('show');
+}
+
+function resetForm() {
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('topic').value = '';
+  document.getElementById('errorBox').classList.remove('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('topic').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); generate(); }
+});
+</script>
+</body>
+</html>
